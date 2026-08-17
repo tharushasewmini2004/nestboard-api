@@ -1,13 +1,21 @@
 import mongoose from 'mongoose';
 
 export async function connectDatabase() {
-  const uri = process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/nestboard';
+  const isProd = process.env.NODE_ENV === 'production';
+  const uri = process.env.MONGODB_URI ?? (isProd ? undefined : 'mongodb://127.0.0.1:27017/nestboard');
+
+  if (!uri) {
+    throw new Error('MONGODB_URI is required in production');
+  }
 
   try {
-    await mongoose.connect(uri, { serverSelectionTimeoutMS: 3000 });
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: isProd ? 10000 : 3000 });
     console.log('Connected to MongoDB');
     return;
   } catch (err) {
+    if (isProd) {
+      throw new Error(`MongoDB connection failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
     console.warn('Local MongoDB unavailable, starting in-memory database for development...');
   }
 

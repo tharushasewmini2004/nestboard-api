@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken';
+import jwt, { type SignOptions } from 'jsonwebtoken';
 import crypto from 'crypto';
 import { RefreshToken } from '../models/RefreshToken.js';
 import { IUser } from '../models/User.js';
@@ -7,7 +7,7 @@ export function signAccessToken(user: IUser) {
   return jwt.sign(
     { userId: user._id.toString(), role: user.role },
     process.env.JWT_SECRET!,
-    { expiresIn: process.env.JWT_EXPIRES_IN ?? '15m' }
+    { expiresIn: (process.env.JWT_EXPIRES_IN ?? '15m') as SignOptions['expiresIn'] }
   );
 }
 

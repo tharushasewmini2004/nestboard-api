@@ -22,16 +22,22 @@ const PORT = process.env.PORT ?? 4000;
 
 const isDev = process.env.NODE_ENV !== 'production';
 
+function isAllowedOrigin(origin: string | undefined): boolean {
+  if (!origin) return true;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
+  if (/^https:\/\/[\w-]+\.vercel\.app$/.test(origin)) return true;
+  const allowed = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim()).filter(Boolean) ?? [];
+  return allowed.includes(origin);
+}
+
 app.use(cors({
-  origin: isDev
-    ? (origin, callback) => {
-        if (!origin || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
-          callback(null, true);
-        } else {
-          callback(new Error(`CORS blocked: ${origin}`));
-        }
-      }
-    : (process.env.CORS_ORIGIN?.split(',').map((o) => o.trim()) ?? ['http://localhost:5173']),
+  origin: (origin, callback) => {
+    if (isDev || isAllowedOrigin(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error(`CORS blocked: ${origin}`));
+    }
+  },
   credentials: true,
 }));
 app.use(morgan('dev'));
