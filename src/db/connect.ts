@@ -19,7 +19,11 @@ export async function connectDatabase() {
     console.warn('Local MongoDB unavailable, starting in-memory database for development...');
   }
 
-  const { MongoMemoryServer } = await import('mongodb-memory-server');
+  // Variable specifier avoids tsc resolving this dev-only package in production builds.
+  const devMemoryServerPkg = 'mongodb-memory-server';
+  const { MongoMemoryServer } = (await import(devMemoryServerPkg)) as {
+    MongoMemoryServer: { create(): Promise<{ getUri(): string }> };
+  };
   const memory = await MongoMemoryServer.create();
   await mongoose.connect(memory.getUri());
   console.log('Connected to in-memory MongoDB (dev mode)');

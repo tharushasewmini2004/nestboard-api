@@ -51,3 +51,21 @@ npm test        # availability logic tests
 ## Environment variables
 
 See `.env.example`.
+
+## Deploy on Render
+
+Render sets `NODE_ENV=production`, which makes `npm install` skip devDependencies (TypeScript, `@types/*`). Use this **Build Command**:
+
+```bash
+npm install --include=dev && npm run build
+```
+
+Or the equivalent script:
+
+```bash
+npm run build:render
+```
+
+**Start Command:** `npm start`
+
+Required env vars: `MONGODB_URI`, `JWT_SECRET`, and optionally `CORS_ORIGIN`, `PORT`.
